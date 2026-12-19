@@ -1,14 +1,9 @@
 import { all } from "@tonaljs/scale-type";
-
-export type Scale = {
-  name: string; // ライブラリ上の英語名（重複しないので key にも使う）
-  label: string; // 画面に表示する名前
-  interval: number[]; // ルート音から何半音離れているか（ルート自身の 0 は含まない）
-};
+import type { NoteSet } from "./types";
 
 export type ScaleGroup = {
   groupName: string;
-  scales: Scale[];
+  scales: NoteSet[];
 };
 
 // よく使うスケールの日本語名。ここに書いた順番で「よく使うスケール」に並ぶ
@@ -48,13 +43,36 @@ const chromaToInterval = (chroma: string): number[] =>
     .map((flag, semitone) => (flag === "1" ? semitone : 0))
     .filter((semitone) => semitone !== 0);
 
+/**
+ * 目的: ライブラリの音程の書き方を、譜面などでよく見る度数の書き方に変換する
+ * 例: "3m" → "♭3"、"4A" → "♯4"、"5P" → "5"
+ * @param interval input: 数字＋記号（P=完全 M=長 m=短 A=増 d=減）の文字列
+ * @returns output: 度数の文字列
+ */
+const toDegree = (interval: string): string => {
+  const number = interval.slice(0, -1);
+  const quality = interval.slice(-1);
+  // 4度と5度は「完全」が基準なので、減(d)は半音1つ下。それ以外は「長」が基準なので2つ下
+  const isPerfect = number === "4" || number === "5";
+  const accidentals: Record<string, string> = {
+    P: "",
+    M: "",
+    m: "♭",
+    A: "♯",
+    d: isPerfect ? "♭" : "♭♭",
+  };
+  return accidentals[quality] + number;
+};
+
 // ライブラリに入っている全スケール
-export const SCALES: Scale[] = all().map((scale) => {
+export const SCALES: NoteSet[] = all().map((scale) => {
   const japanese = POPULAR_SCALE_LABELS[scale.name];
   return {
-    name: scale.name,
-    label: japanese ? `${scale.name}:${japanese}` : scale.name,
+    id: scale.name,
+    label: japanese ?? scale.name,
     interval: chromaToInterval(scale.chroma),
+    // 先頭はルート自身（1P）なので除く
+    degrees: scale.intervals.slice(1).map(toDegree),
   };
 });
 
@@ -64,11 +82,11 @@ export const SCALES: Scale[] = all().map((scale) => {
  * @param max input: 音の数の上限（ルート音を含めて数える）
  * @returns output: 条件に合うスケールの配列
  */
-const findOtherScales = (min: number, max: number): Scale[] =>
+const findOtherScales = (min: number, max: number): NoteSet[] =>
   SCALES.filter((scale) => {
     const noteCount = scale.interval.length + 1;
     return (
-      !(scale.name in POPULAR_SCALE_LABELS) &&
+      !(scale.id in POPULAR_SCALE_LABELS) &&
       noteCount >= min &&
       noteCount <= max
     );
@@ -79,7 +97,7 @@ export const SCALE_GROUPS: ScaleGroup[] = [
   {
     groupName: "よく使うスケール",
     scales: Object.keys(POPULAR_SCALE_LABELS).flatMap((name) =>
-      SCALES.filter((scale) => scale.name === name),
+      SCALES.filter((scale) => scale.id === name),
     ),
   },
   { groupName: "その他：5音", scales: findOtherScales(1, 5) },

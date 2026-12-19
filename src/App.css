@@ -1,11 +1,68 @@
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
+/* 音の役割ごとの色。白い文字が読める濃さ（コントラスト比 4.5 以上）にしている */
+:root {
+  --note-root: #7c3aed;
+  --note-third: #be185d;
+  --note-fifth: #047857;
+  --note-seventh: #b45309;
+  --note-extension: #1d4ed8;
+  --note-other: #475569;
+}
+
+/* 指板ライブラリの見た目の調整。ライブラリ側の指定に勝つよう、クラスを2つ重ねている */
+.notiqs-fretboard-root.bass-fretboard {
+  --notiqs-cell-gap: 0px;
+  --notiqs-cell-border: #64748b;
+  --notiqs-cell-border-open: #e2e8f0;
+  --notiqs-wire-color: #94a3b8;
+  --notiqs-text-muted: #374151;
+
+  --notiqs-color-root: var(--note-root);
+  --notiqs-color-root-dark: var(--note-root);
+  --notiqs-color-third: var(--note-third);
+  --notiqs-color-third-dark: var(--note-third);
+  --notiqs-color-fifth: var(--note-fifth);
+  --notiqs-color-fifth-dark: var(--note-fifth);
+  --notiqs-color-seventh: var(--note-seventh);
+  --notiqs-color-seventh-dark: var(--note-seventh);
+  --notiqs-color-extension: var(--note-extension);
+  --notiqs-color-extension-dark: var(--note-extension);
+  --notiqs-color-other: var(--note-other);
+  --notiqs-color-other-dark: var(--note-other);
+}
+
+/* "C#/Db" のような長い音名が収まるように横長にする */
+.bass-fretboard .notiqs-fretboard-noteMarker {
+  width: 44px;
+  height: 30px;
+  font-size: 0.75rem;
+}
+
+/* 横にスクロールしても、何弦かが分かるように弦の名前を左端に固定する */
+.bass-fretboard .notiqs-fretboard-stringName,
+.bass-fretboard .notiqs-fretboard-fretNumbers > span:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+
+/* 実際のベースで目印（ポジションマーク）がついているフレットを明るくする */
+.bass-fretboard
+  .notiqs-fretboard-fretCell:is(
+    [data-fret="3"],
+    [data-fret="5"],
+    [data-fret="7"],
+    [data-fret="9"],
+    [data-fret="12"],
+    [data-fret="15"],
+    [data-fret="17"],
+    [data-fret="19"],
+    [data-fret="21"],
+    [data-fret="24"]
+  ) {
+  background: #34344f;
 }
