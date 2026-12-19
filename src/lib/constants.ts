@@ -1,5 +1,21 @@
-// サウンドノートの定数
-export const SOUND_NOTES = [
+export type SoundNote = {
+  seq: number;
+  name: string;
+};
+
+export type Bow = {
+  no: number;
+  bow_count: number;
+  sound_note: number;
+};
+
+export type CodeTone = {
+  seq: number;
+  chordName: string;
+  interval: [...number[]];
+};
+
+export const SOUND_NOTES: SoundNote[] = [
   { seq: 0, name: "C" },
   { seq: 1, name: "C#/Db" },
   { seq: 2, name: "D" },
@@ -14,7 +30,7 @@ export const SOUND_NOTES = [
   { seq: 11, name: "B" },
 ];
 
-export const BOWS = [
+export const BOWS: Bow[] = [
   { no: 1, bow_count: 6, sound_note: 0 }, // C string
   { no: 2, bow_count: 4, sound_note: 7 }, // G string
   { no: 3, bow_count: 4, sound_note: 2 }, // D string
@@ -23,7 +39,7 @@ export const BOWS = [
   { no: 6, bow_count: 5, sound_note: 11 }, // B string
 ];
 
-export const CODE_TONES = [
+export const CODE_TONES: CodeTone[] = [
   // 1. 三和音（トライアド）
   { seq: 1, chordName: "Major:メジャー", interval: [4, 7] },
   { seq: 2, chordName: "minor:マイナー", interval: [3, 7] },
