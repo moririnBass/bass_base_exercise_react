@@ -37,6 +37,12 @@
   font-size: 0.75rem;
 }
 
+/* 1行の幅を最後のフレットまで広げる。画面の幅のままだと、下の「左端に固定」が途中で効かなくなる */
+.bass-fretboard .notiqs-fretboard-stringRow,
+.bass-fretboard .notiqs-fretboard-fretNumbers {
+  width: max-content;
+}
+
 /* 横にスクロールしても、何弦かが分かるように弦の名前を左端に固定する */
 .bass-fretboard .notiqs-fretboard-stringName,
 .bass-fretboard .notiqs-fretboard-fretNumbers > span:first-child {
@@ -65,6 +71,13 @@
     [data-fret="24"]
   ) {
   background: #34344f;
+}
+
+/* 見たいフレットへ移動するとき、動きが目で追えるようになめらかに動かす */
+@media (prefers-reduced-motion: no-preference) {
+  .notiqs-fretboard-root.bass-fretboard {
+    scroll-behavior: smooth;
+  }
 }
 
 /* キーボードで移動したとき、選んだ欄が上に固定した指板の裏に隠れないようにする */

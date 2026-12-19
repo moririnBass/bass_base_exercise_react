@@ -17,6 +17,9 @@ export type CodeTone = {
   degrees: string[]; // interval と同じ順番の度数
 };
 
+// 本番サイトの URL。検索エンジンや SNS に、ページや画像の場所を伝えるときに使う
+export const SITE_URL = "https://bass-base-exercise.vercel.app";
+
 // 作者のYouTubeチャンネル
 export const YOUTUBE_URL = "https://www.youtube.com/@moririn_bass";
 

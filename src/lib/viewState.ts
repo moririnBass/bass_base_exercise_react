@@ -1,5 +1,6 @@
 import { SOUND_NOTES } from "./constants";
 import { findNoteSet } from "./noteSets";
+import { createPagePath, readPagePath } from "./pagePath";
 import type { ViewState } from "./types";
 
 // 初めて開いたときの表示（Cメジャースケール・4弦）
@@ -24,11 +25,11 @@ export type ParsedView = {
 /**
  * 目的: URL の ? 以降から、画面の選択内容を復元する
  * 例: "?root=E&scale=minor+pentatonic&strings=5"
- * @param search input: URL の ? 以降の文字列
+ * @param search input: URL の ? 以降の文字列、またはそれを項目ごとに分けたもの
  * @returns output: 選択内容と、読み取れなかった項目名。
  *   書かれていない項目・正しくない項目は初期値にする
  */
-export const parseView = (search: string): ParsedView => {
+export const parseView = (search: string | URLSearchParams): ParsedView => {
   const params = new URLSearchParams(search);
   const view = { ...DEFAULT_VIEW };
   const unreadable: string[] = [];
@@ -91,6 +92,25 @@ export const toSearch = (view: ViewState): string => {
 };
 
 /**
+ * 目的: 画面の選択内容を、その表示を開ける URL（サイト名より後ろの部分）に変換する
+ * 例: "/scales/minor-pentatonic/a/?strings=4&view=note"
+ * @param view input: 選択内容
+ * @returns output: "/" から始まる URL の後ろの部分
+ */
+export const toPath = (view: ViewState): string => {
+  const noteSet = findNoteSet(view.kind, view.noteSetIds[view.kind]);
+  // 「全ての音」には専用のページが無いので、トップページの ? 以降にすべて書く
+  if (!noteSet) {
+    return `/${toSearch(view)}`;
+  }
+  const params = new URLSearchParams({
+    strings: String(view.bowCount),
+    view: view.displayMode,
+  });
+  return `${createPagePath(view.kind, noteSet, view.root)}?${params}`;
+};
+
+/**
  * 目的: 選択内容をブラウザの中に保存し、次に開いたときに続きから使えるようにする
  * @param view input: 保存する選択内容
  * @returns output: なし（保存できない設定のブラウザでは、何もしない）
@@ -110,11 +130,15 @@ export const saveView = (view: ViewState): void => {
  * @returns output: 選択内容と、URL から読み取れなかった項目名
  */
 export const loadView = (): ParsedView => {
-  const { search } = window.location;
+  const { pathname, search } = window.location;
   const params = new URLSearchParams(search);
+  // "/scales/dorian/d/" のようなページでは、音とスケールを URL の道筋（パス）から読み取る
+  Object.entries(readPagePath(pathname)).forEach(([name, value]) =>
+    params.set(name, value),
+  );
   // SNS などが URL に付ける無関係な項目（例 ?fbclid=…）だけのときは、前回の内容を使う
   if (VIEW_PARAMS.some((name) => params.has(name))) {
-    return parseView(search);
+    return parseView(params);
   }
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY) ?? "";
