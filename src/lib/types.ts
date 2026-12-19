@@ -16,7 +16,9 @@ export type NoteSet = {
 export type ViewState = {
   root: number; // ルート音の番号（0 = C 〜 11 = B）
   kind: NoteSetKind;
-  noteSetId: string; // NoteSet の id。"" は「全ての音」
+  // 選んでいる NoteSet の id。"" は「全ての音」
+  // コードとスケールを切り替えても前の選択に戻れるよう、種類ごとに別々に覚えておく
+  noteSetIds: Record<NoteSetKind, string>;
   bowCount: number;
   displayMode: DisplayMode;
 };

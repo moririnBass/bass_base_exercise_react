@@ -1,34 +1,22 @@
-import { all } from "@tonaljs/scale-type";
+import { get } from "@tonaljs/scale-type";
 import type { NoteSet } from "./types";
 
-export type ScaleGroup = {
-  groupName: string;
-  scales: NoteSet[];
-};
-
-// よく使うスケールの日本語名。ここに書いた順番で「よく使うスケール」に並ぶ
-const POPULAR_SCALE_LABELS: Record<string, string> = {
+// 選べるスケール。左がライブラリでの名前（URL にも使う）、右が画面に表示する名前
+// ここに書いた順番で選択欄に並ぶ。1行足すだけで、選べるスケールを増やせる
+const SCALE_LABELS: Record<string, string> = {
   major: "メジャー（アイオニアン）",
   minor: "ナチュラルマイナー（エオリアン）",
-  "harmonic minor": "ハーモニックマイナー",
-  "melodic minor": "メロディックマイナー",
   "major pentatonic": "メジャーペンタトニック",
   "minor pentatonic": "マイナーペンタトニック",
   "major blues": "メジャーブルース",
   "minor blues": "マイナーブルース",
+  "harmonic minor": "ハーモニックマイナー",
+  "melodic minor": "メロディックマイナー",
   dorian: "ドリアン",
   phrygian: "フリジアン",
   lydian: "リディアン",
   mixolydian: "ミクソリディアン",
   locrian: "ロクリアン",
-  "lydian dominant": "リディアンドミナント",
-  "phrygian dominant": "フリジアンドミナント",
-  altered: "オルタード",
-  "whole tone": "ホールトーン",
-  diminished: "ディミニッシュ（全音・半音）",
-  "half-whole diminished": "コンビネーション・オブ・ディミニッシュ（半音・全音）",
-  bebop: "ビバップ",
-  chromatic: "クロマチック（全12音）",
 };
 
 /**
@@ -64,44 +52,27 @@ const toDegree = (interval: string): string => {
   return accidentals[quality] + number;
 };
 
-// ライブラリに入っている全スケール
-export const SCALES: NoteSet[] = all().map((scale) => {
-  const japanese = POPULAR_SCALE_LABELS[scale.name];
+/**
+ * 目的: ライブラリからスケールを1つ取り出し、このアプリで使う形（NoteSet）に変換する
+ * @param name input: ライブラリでのスケール名（例 "minor pentatonic"）
+ * @param label input: 画面に表示する名前（例 "マイナーペンタトニック"）
+ * @returns output: 半音の数と度数が入ったスケール
+ */
+const createScale = (name: string, label: string): NoteSet => {
+  const scale = get(name);
   return {
-    id: scale.name,
-    label: japanese ?? scale.name,
+    id: name,
+    label,
     interval: chromaToInterval(scale.chroma),
     // 先頭はルート自身（1P）なので除く
     degrees: scale.intervals.slice(1).map(toDegree),
   };
-});
+};
 
-/**
- * 目的: 「よく使うスケール」以外から、音の数が範囲内のスケールだけを取り出す
- * @param min input: 音の数の下限（ルート音を含めて数える）
- * @param max input: 音の数の上限（ルート音を含めて数える）
- * @returns output: 条件に合うスケールの配列
- */
-const findOtherScales = (min: number, max: number): NoteSet[] =>
-  SCALES.filter((scale) => {
-    const noteCount = scale.interval.length + 1;
-    return (
-      !(scale.id in POPULAR_SCALE_LABELS) &&
-      noteCount >= min &&
-      noteCount <= max
-    );
-  });
+// 選択欄に出すスケールの一覧
+export const SCALES: NoteSet[] = Object.entries(SCALE_LABELS).map(
+  ([name, label]) => createScale(name, label),
+);
 
-// 110種類を1列に並べると探しにくいので、グループに分けておく
-export const SCALE_GROUPS: ScaleGroup[] = [
-  {
-    groupName: "よく使うスケール",
-    scales: Object.keys(POPULAR_SCALE_LABELS).flatMap((name) =>
-      SCALES.filter((scale) => scale.id === name),
-    ),
-  },
-  { groupName: "その他：5音", scales: findOtherScales(1, 5) },
-  { groupName: "その他：6音", scales: findOtherScales(6, 6) },
-  { groupName: "その他：7音", scales: findOtherScales(7, 7) },
-  { groupName: "その他：8音以上", scales: findOtherScales(8, 12) },
-];
+// 12音すべて。「指定なし（全ての音を表示）」のときに使うので、選択欄には出さない
+export const CHROMATIC: NoteSet = createScale("chromatic", "クロマチック");

@@ -6,45 +6,73 @@ import type { ViewState } from "./types";
 export const DEFAULT_VIEW: ViewState = {
   root: 0,
   kind: "scale",
-  noteSetId: "major",
+  noteSetIds: { scale: "major", chord: "Major" },
   bowCount: 4,
   displayMode: "note",
+};
+
+// URL の ? 以降に書く項目の名前
+const VIEW_PARAMS = ["root", "scale", "chord", "strings", "view"];
+// 前回の選択内容を、ブラウザの中（localStorage）に保存するときの名前
+const STORAGE_KEY = "bass-base-exercise:view";
+
+export type ParsedView = {
+  view: ViewState;
+  unreadable: string[]; // 書かれていたのに読み取れなかった項目の名前（例 "ルート音"）
 };
 
 /**
  * 目的: URL の ? 以降から、画面の選択内容を復元する
  * 例: "?root=E&scale=minor+pentatonic&strings=5"
  * @param search input: URL の ? 以降の文字列
- * @returns output: 選択内容。書かれていない・正しくない項目は初期値にする
+ * @returns output: 選択内容と、読み取れなかった項目名。
+ *   書かれていない項目・正しくない項目は初期値にする
  */
-export const parseView = (search: string): ViewState => {
+export const parseView = (search: string): ParsedView => {
   const params = new URLSearchParams(search);
   const view = { ...DEFAULT_VIEW };
+  const unreadable: string[] = [];
 
   const rootName = params.get("root");
-  const root = SOUND_NOTES.find(
-    (note) => rootName !== null && note.name.split("/").includes(rootName),
-  );
-  if (root) {
-    view.root = root.seq;
+  if (rootName !== null) {
+    const root = SOUND_NOTES.find((note) =>
+      note.name.split("/").includes(rootName),
+    );
+    if (root) {
+      view.root = root.seq;
+    } else {
+      unreadable.push("ルート音");
+    }
   }
 
   const kind = params.has("chord") ? "chord" : "scale";
   const noteSetId = params.get(kind);
-  // "" は「全ての音」という正しい選択なので、そのまま受け入れる
-  if (noteSetId === "" || (noteSetId && findNoteSet(kind, noteSetId))) {
+  if (noteSetId !== null) {
     view.kind = kind;
-    view.noteSetId = noteSetId;
+    // "" は「全ての音」という正しい選択なので、そのまま受け入れる
+    if (noteSetId === "" || findNoteSet(kind, noteSetId)) {
+      view.noteSetIds = { ...view.noteSetIds, [kind]: noteSetId };
+    } else {
+      unreadable.push(kind === "chord" ? "コード名" : "スケール名");
+    }
   }
 
-  const bowCount = Number(params.get("strings"));
-  if ([4, 5, 6].includes(bowCount)) {
-    view.bowCount = bowCount;
+  const strings = params.get("strings");
+  if (strings !== null) {
+    if (["4", "5", "6"].includes(strings)) {
+      view.bowCount = Number(strings);
+    } else {
+      unreadable.push("ベースの種類");
+    }
   }
-  if (params.get("view") === "degree") {
-    view.displayMode = "degree";
+
+  const displayMode = params.get("view");
+  if (displayMode === "note" || displayMode === "degree") {
+    view.displayMode = displayMode;
+  } else if (displayMode !== null) {
+    unreadable.push("指板の文字");
   }
-  return view;
+  return { view, unreadable };
 };
 
 /**
@@ -55,9 +83,43 @@ export const parseView = (search: string): ViewState => {
 export const toSearch = (view: ViewState): string => {
   const params = new URLSearchParams({
     root: SOUND_NOTES[view.root].name.split("/")[0],
-    [view.kind]: view.noteSetId,
+    [view.kind]: view.noteSetIds[view.kind],
     strings: String(view.bowCount),
     view: view.displayMode,
   });
   return `?${params}`;
+};
+
+/**
+ * 目的: 選択内容をブラウザの中に保存し、次に開いたときに続きから使えるようにする
+ * @param view input: 保存する選択内容
+ * @returns output: なし（保存できない設定のブラウザでは、何もしない）
+ */
+export const saveView = (view: ViewState): void => {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, toSearch(view));
+  } catch {
+    // 保存を禁止しているブラウザでも、指板の表示はそのまま使えるようにする
+  }
+};
+
+/**
+ * 目的: ページを開いたときに表示する内容を決める
+ * 優先順位: 1. URL に書かれた内容（友達から届いたURLなど） 2. 前回の内容 3. 初期値
+ * input: なし（今の URL と、ブラウザに保存した内容を読む）
+ * @returns output: 選択内容と、URL から読み取れなかった項目名
+ */
+export const loadView = (): ParsedView => {
+  const { search } = window.location;
+  const params = new URLSearchParams(search);
+  // SNS などが URL に付ける無関係な項目（例 ?fbclid=…）だけのときは、前回の内容を使う
+  if (VIEW_PARAMS.some((name) => params.has(name))) {
+    return parseView(search);
+  }
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY) ?? "";
+    return { view: parseView(saved).view, unreadable: [] };
+  } catch {
+    return { view: DEFAULT_VIEW, unreadable: [] };
+  }
 };
