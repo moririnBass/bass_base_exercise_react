@@ -1,5 +1,5 @@
 import { CODE_TONES, SOUND_NOTES } from "./constants";
-import { SCALES } from "./scales";
+import { CHROMATIC, SCALES } from "./scales";
 import type { NoteCategory, NoteSet, NoteSetKind, Tone } from "./types";
 
 // コードもスケールと同じ形（NoteSet）にそろえる。"m7:マイナー・セブンス" の ":" より前を id にする
@@ -10,9 +10,6 @@ export const CHORDS: NoteSet[] = CODE_TONES.map((chord) => ({
   interval: chord.interval,
   degrees: chord.degrees,
 }));
-
-// 「全ての音」を表示するときに使う、12音すべてのスケール
-const CHROMATIC = SCALES.find((scale) => scale.id === "chromatic") as NoteSet;
 
 /**
  * 目的: id からコード/スケールを探す

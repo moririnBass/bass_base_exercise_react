@@ -66,3 +66,21 @@
   ) {
   background: #34344f;
 }
+
+/* キーボードで移動したとき、選んだ欄が上に固定した指板の裏に隠れないようにする */
+html {
+  scroll-padding-top: 20rem;
+}
+
+/* スマホを横向きにしたときなど高さが低い画面では、固定した指板が場所を取りすぎないよう低くする */
+@media (max-height: 480px) {
+  html {
+    scroll-padding-top: 15rem;
+  }
+  .notiqs-fretboard-root.bass-fretboard {
+    --notiqs-cell-height: 30px;
+  }
+  .bass-fretboard .notiqs-fretboard-noteMarker {
+    height: 24px;
+  }
+}
