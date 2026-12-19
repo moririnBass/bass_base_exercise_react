@@ -1,5 +1,40 @@
-export type FretBoardProps = {
+// コードとスケールのどちらを見ているか
+export type NoteSetKind = "chord" | "scale";
+
+// 指板の印に「音名（C, D…）」と「度数（R, ♭3…）」のどちらを書くか
+export type DisplayMode = "note" | "degree";
+
+// コードとスケールを同じ形で扱うための型
+export type NoteSet = {
+  id: string; // URL にも使う名前（例 "m7", "minor pentatonic"）
+  label: string; // 画面に表示する名前
+  interval: number[]; // ルート音から何半音離れているか（ルート自身の 0 は含まない）
+  degrees: string[]; // interval と同じ順番の度数（例 "♭3", "5"）
+};
+
+// 画面で選ばれている内容のすべて
+export type ViewState = {
+  root: number; // ルート音の番号（0 = C 〜 11 = B）
+  kind: NoteSetKind;
+  noteSetId: string; // NoteSet の id。"" は「全ての音」
   bowCount: number;
-  rootSoundNumber: number | undefined;
-  quality: string;
+  displayMode: DisplayMode;
+};
+
+// 音の役割。色分けに使う
+export type NoteCategory =
+  | "root"
+  | "third"
+  | "fifth"
+  | "seventh"
+  | "extension"
+  | "other";
+
+// 構成音1つ分の情報
+export type Tone = {
+  seq: number; // 音の番号（0 = C 〜 11 = B）
+  semitone: number; // ルート音から何半音上か
+  name: string; // 音名
+  degree: string; // 度数
+  category: NoteCategory;
 };

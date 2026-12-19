@@ -1,25 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script type="module">
-      const isProduction = import.meta.env?.VITE_IS_PRODUCTION === "true";
-
-      if (isProduction) {
-        const clientId = import.meta.env?.VITE_GOOGLE_ADSENSE_CLIENT_ID;
-        const script = document.createElement("script");
-
-        script.async = true;
-        script.src =
-          "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
-          clientId;
-        script.crossOrigin = "anonymous";
-        document.head.appendChild(script);
-      }
-    </script>
-    <title>BassBaseExercise</title>
+    <title>ベース指板 スケール・コード早見表 | BassBaseExercise</title>
+    <meta name="description" content="ベースの指板で、110種類のスケールとコードの構成音を確認できる無料ツールです。音名・度数の切り替え、4・5・6弦ベースに対応。登録不要で使えます。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ベース指板 スケール・コード早見表 | BassBaseExercise" />
+    <meta property="og:description" content="ベースの指板で、110種類のスケールとコードの構成音を確認できる無料ツールです。音名・度数の切り替え、4・5・6弦ベースに対応。登録不要で使えます。" />
+    <meta property="og:url" content="https://bass-base-exercise.vercel.app/" />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
     <div id="root"></div>
