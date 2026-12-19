@@ -25,13 +25,14 @@ function Header() {
             <span aria-hidden="true">▶ </span>
             YouTube
           </a>
+          {/* 押せる範囲は 44px（h-11 w-11）。-m-3 で広げた分を打ち消し、見た目の位置は変えない */}
           <a
-            className="h-5 w-5 inline-flex items-center border-0 focus:outline-none justify-center text-base"
+            className="-m-3 inline-flex h-11 w-11 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-white"
             href="https://x.com/kusakimoririn"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src={xLogo} className="logo react" alt="X（旧Twitter）@kusakimoririn" />
+            <img src={xLogo} className="h-5 w-5" alt="X（旧Twitter）@kusakimoririn" />
           </a>
         </div>
       </div>
