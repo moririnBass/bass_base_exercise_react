@@ -17,6 +17,9 @@ export type CodeTone = {
   degrees: string[]; // interval と同じ順番の度数
 };
 
+// 作者のYouTubeチャンネル
+export const YOUTUBE_URL = "https://www.youtube.com/@moririn_bass";
+
 export const SOUND_NOTES: SoundNote[] = [
   { seq: 0, name: "C" },
   { seq: 1, name: "C#/Db" },

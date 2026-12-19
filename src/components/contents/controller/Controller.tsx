@@ -1,6 +1,6 @@
 import { SOUND_NOTES } from "../../../lib/constants";
 import { CHORDS } from "../../../lib/noteSets";
-import { SCALE_GROUPS } from "../../../lib/scales";
+import { SCALES } from "../../../lib/scales";
 import type { DisplayMode, NoteSetKind, ViewState } from "../../../lib/types";
 import RadioGroup from "./RadioGroup";
 
@@ -20,11 +20,6 @@ const ROOT_OPTIONS = SOUND_NOTES.map((note) => ({
   value: note.seq,
   label: note.name,
 }));
-// スケール⇔コードを切り替えた直後に選んでおくもの
-const FIRST_NOTE_SET_ID: Record<NoteSetKind, string> = {
-  scale: "major",
-  chord: "Major",
-};
 
 type ControllerProps = {
   view: ViewState;
@@ -38,6 +33,8 @@ type ControllerProps = {
  * @returns output: 選択欄の画面要素
  */
 function Controller({ view, onChange }: ControllerProps) {
+  const noteSets = view.kind === "scale" ? SCALES : CHORDS;
+
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <RadioGroup
@@ -53,9 +50,7 @@ function Controller({ view, onChange }: ControllerProps) {
           name="kind"
           options={KIND_OPTIONS}
           value={view.kind}
-          onChange={(kind) =>
-            onChange({ kind, noteSetId: FIRST_NOTE_SET_ID[kind] })
-          }
+          onChange={(kind) => onChange({ kind })}
         />
         <label
           htmlFor="note-set-selector"
@@ -66,25 +61,19 @@ function Controller({ view, onChange }: ControllerProps) {
         <select
           id="note-set-selector"
           className="min-h-11 w-full rounded-lg border border-gray-400 bg-white px-3 text-base"
-          value={view.noteSetId}
-          onChange={(e) => onChange({ noteSetId: e.target.value })}
+          value={view.noteSetIds[view.kind]}
+          onChange={(e) =>
+            onChange({
+              noteSetIds: { ...view.noteSetIds, [view.kind]: e.target.value },
+            })
+          }
         >
           <option value="">指定なし（全ての音を表示）</option>
-          {view.kind === "scale"
-            ? SCALE_GROUPS.map((group) => (
-                <optgroup key={group.groupName} label={group.groupName}>
-                  {group.scales.map((scale) => (
-                    <option key={scale.id} value={scale.id}>
-                      {scale.label}
-                    </option>
-                  ))}
-                </optgroup>
-              ))
-            : CHORDS.map((chord) => (
-                <option key={chord.id} value={chord.id}>
-                  {chord.label}
-                </option>
-              ))}
+          {noteSets.map((noteSet) => (
+            <option key={noteSet.id} value={noteSet.id}>
+              {noteSet.label}
+            </option>
+          ))}
         </select>
       </div>
       <RadioGroup
