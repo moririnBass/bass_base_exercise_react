@@ -7,7 +7,9 @@ export type DisplayMode = "note" | "degree";
 // コードとスケールを同じ形で扱うための型
 export type NoteSet = {
   id: string; // URL にも使う名前（例 "m7", "minor pentatonic"）
+  slug: string; // ページの URL に使う名前（例 "minor-pentatonic"）
   label: string; // 画面に表示する名前
+  guide?: string; // どんな響きで、どんなときに使うかの説明（スケールだけにある）
   interval: number[]; // ルート音から何半音離れているか（ルート自身の 0 は含まない）
   degrees: string[]; // interval と同じ順番の度数（例 "♭3", "5"）
 };

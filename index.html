@@ -4,13 +4,22 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- ページごとに変わる部分。ここに書いてあるのはトップページ用で、他のページではビルド時に src/prerender.tsx が書き換える -->
+    <!--page-meta-->
     <title>ベース指板 スケール・コード早見表 | BassBaseExercise</title>
     <meta name="description" content="ベースの指板で、よく使うスケールとコードの構成音を確認できる無料ツールです。音名・度数の切り替え、4・5・6弦ベースに対応。登録不要で使えます。" />
-    <meta property="og:type" content="website" />
     <meta property="og:title" content="ベース指板 スケール・コード早見表 | BassBaseExercise" />
     <meta property="og:description" content="ベースの指板で、よく使うスケールとコードの構成音を確認できる無料ツールです。音名・度数の切り替え、4・5・6弦ベースに対応。登録不要で使えます。" />
     <meta property="og:url" content="https://bass-base-exercise.vercel.app/" />
-    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href="https://bass-base-exercise.vercel.app/" />
+    <!--/page-meta-->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BassBaseExercise" />
+    <meta property="og:image" content="https://bass-base-exercise.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ベースの指板に、スケールの構成音が色分けして表示されている画面" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

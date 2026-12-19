@@ -5,11 +5,19 @@ import type { NoteCategory, NoteSet, NoteSetKind, Tone } from "./types";
 // コードもスケールと同じ形（NoteSet）にそろえる。"m7:マイナー・セブンス" の ":" より前を id にする
 export const CHORDS: NoteSet[] = CODE_TONES.map((chord) => ({
   id: chord.chordName.split(":")[0],
+  // URL では大文字と小文字の違いに頼らないよう、"M7" は "maj7" にして "m7" と区別する
+  slug: chord.chordName.split(":")[0].replace("M7", "maj7").toLowerCase(),
   // "m7:マイナー・セブンス" → "m7（マイナー・セブンス）"
   label: chord.chordName.replace(/:(.*)/, "（$1）"),
   interval: chord.interval,
   degrees: chord.degrees,
 }));
+
+// 種類（コード・スケール）から、選べるものの一覧を取り出すための表
+export const NOTE_SETS: Record<NoteSetKind, NoteSet[]> = {
+  scale: SCALES,
+  chord: CHORDS,
+};
 
 /**
  * 目的: id からコード/スケールを探す
@@ -21,7 +29,7 @@ export const findNoteSet = (
   kind: NoteSetKind,
   id: string,
 ): NoteSet | undefined =>
-  (kind === "chord" ? CHORDS : SCALES).find((noteSet) => noteSet.id === id);
+  NOTE_SETS[kind].find((noteSet) => noteSet.id === id);
 
 /**
  * 目的: 度数から音の役割（色分けの種類）を決める

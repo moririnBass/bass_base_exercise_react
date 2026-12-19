@@ -1,34 +1,39 @@
 import { useState } from "react";
-import { SOUND_NOTES } from "../../lib/constants";
 import { createTones, findNoteSet } from "../../lib/noteSets";
+import { createHeading, createPageTitle } from "../../lib/pageTitle";
 import type { ViewState } from "../../lib/types";
-import { loadView, saveView, toSearch } from "../../lib/viewState";
+import { saveView, toPath } from "../../lib/viewState";
+import type { ParsedView } from "../../lib/viewState";
 import Controller from "./controller/Controller";
 import FretBoard from "./FretBoard";
+import ScaleGuide from "./ScaleGuide";
 import ShareButton from "./ShareButton";
 import ToneSummary from "./ToneSummary";
 import YouTubeLink from "./YouTubeLink";
 
+type ContentProps = {
+  initial: ParsedView;
+};
+
 /**
  * 目的: 選択内容を管理し、指板・構成音・選択欄を並べて表示する
- * input: なし（最初の選択内容は URL か、前回の保存内容から読み取る）
+ * @param initial input: 開いたときの選択内容と、URL から読み取れなかった項目名
  * @returns output: ページ中央部分の画面要素
  */
-function Content() {
-  const [initial] = useState(loadView);
+function Content({ initial }: ContentProps) {
   const [view, setView] = useState(initial.view);
   const [unreadable, setUnreadable] = useState(initial.unreadable);
 
   const noteSet = findNoteSet(view.kind, view.noteSetIds[view.kind]);
   const tones = createTones(view.root, noteSet);
-  const title = `${SOUND_NOTES[view.root].name} ${noteSet ? noteSet.label : "全ての音"}`;
-  // 前回の内容から復元した直後はアドレスバーに ? 以降が無いので、選択内容から作り直す
-  const shareUrl = `${window.location.origin}${window.location.pathname}${toSearch(view)}`;
+  const title = createHeading(view.root, noteSet);
+  // 前回の内容から復元した直後はアドレスバーに内容が無いので、選択内容から作る
+  const sharePath = toPath(view);
 
   /**
-   * 目的: 選択内容の一部を変更し、URL とブラウザの保存内容にも反映する
+   * 目的: 選択内容の一部を変更し、URL・ページ名・ブラウザの保存内容にも反映する
    * @param changes input: 変わった項目だけを入れたもの（例 { root: 4 }）
-   * @returns output: なし（view・URL・保存内容を更新し、URL の注意書きを消す）
+   * @returns output: なし（view・URL・ページ名・保存内容を更新し、URL の注意書きを消す）
    */
   const updateView = (changes: Partial<ViewState>): void => {
     const nextView = { ...view, ...changes };
@@ -36,7 +41,15 @@ function Content() {
     setUnreadable([]);
     saveView(nextView);
     // 履歴を増やさずに URL だけ書き換える（「戻る」を何度も押さなくて済む）
-    window.history.replaceState(null, "", toSearch(nextView));
+    window.history.replaceState(null, "", toPath(nextView));
+    document.title = createPageTitle(
+      createHeading(
+        nextView.root,
+        findNoteSet(nextView.kind, nextView.noteSetIds[nextView.kind]),
+      ),
+    );
+    // 開いたときのページを指す「正式な URL」は、選び直した後の表示とは違うので消す
+    document.querySelector('link[rel="canonical"]')?.remove();
   };
 
   return (
@@ -65,8 +78,17 @@ function Content() {
       <ToneSummary title={title} tones={tones} root={view.root} />
       <Controller view={view} onChange={updateView} />
       {/* key が変わると作り直されるので、選び直したときに前の「コピーしました」が消える */}
-      <ShareButton key={shareUrl} url={shareUrl} title={title} />
+      <ShareButton key={sharePath} path={sharePath} title={title} />
       <YouTubeLink />
+      <ScaleGuide
+        noteSet={noteSet}
+        onSelect={(scaleId) =>
+          updateView({
+            kind: "scale",
+            noteSetIds: { ...view.noteSetIds, scale: scaleId },
+          })
+        }
+      />
     </main>
   );
 }
