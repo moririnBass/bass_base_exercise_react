@@ -6,6 +6,7 @@ import { saveView, toPath } from "../../lib/viewState";
 import type { ParsedView } from "../../lib/viewState";
 import Controller from "./controller/Controller";
 import FretBoard from "./FretBoard";
+import RhythmAppLink from "./RhythmAppLink";
 import ScaleGuide from "./ScaleGuide";
 import ShareButton from "./ShareButton";
 import ToneSummary from "./ToneSummary";
@@ -89,6 +90,7 @@ function Content({ initial }: ContentProps) {
           })
         }
       />
+      <RhythmAppLink />
     </main>
   );
 }
