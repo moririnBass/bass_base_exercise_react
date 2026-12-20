@@ -23,6 +23,10 @@ export const SITE_URL = "https://bass-base-exercise.vercel.app";
 // 作者のYouTubeチャンネル
 export const YOUTUBE_URL = "https://www.youtube.com/@moririn_bass";
 
+// 同じ作者のリズムのアプリ（相互リンク）
+export const RHYTHM_APP_NAME = "リズムアイデアストッカー";
+export const RHYTHM_APP_URL = "https://rhythm-idea-stocker.vercel.app/";
+
 export const SOUND_NOTES: SoundNote[] = [
   { seq: 0, name: "C" },
   { seq: 1, name: "C#/Db" },
